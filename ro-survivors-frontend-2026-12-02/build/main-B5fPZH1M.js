@@ -2517,6 +2517,7 @@ rollGearQuality(minimum){
   const w=[55,25,13,6.6,1.5,0].map((weight,tier)=>tier>=floor?weight*Math.pow(1+discovery,tier):0);
   if(easy&&enemy===0)w[0]*=.5;
   if(easy){const keep=[1,1,1,.7,.33,.33];let lost=0,kept=0;for(let tier=0;tier<6;tier++)keep[tier]<1?lost+=w[tier]*(1-keep[tier]):kept+=w[tier];if(lost&&kept){const lift=(kept+lost)/kept;for(let tier=0;tier<6;tier++)w[tier]*=keep[tier]<1?keep[tier]:lift;}}
+  const high=this.siteRate?.("quality")??1;for(let tier=3;tier<6;tier++)w[tier]*=high;
   let pick=ge()*w.reduce((a,b)=>a+b,0);
   for(let tier=0;tier<6;tier++){pick-=w[tier];if(pick<0)return tier;}
   return floor;
@@ -2546,6 +2547,7 @@ rollT3GearQuality(minimum){
   // normalization preserves the remaining quality ratios and the single RNG draw.
   const dropFloor=this.stageId==="glast_heim"?Math.max(2,floor):floor;
   for(let tier=0;tier<dropFloor;tier++)w[tier]=0;
+  const high=this.siteRate?.("quality")??1;for(let tier=3;tier<6;tier++)w[tier]*=high;
   let pick=ge()*w.reduce((a,b)=>a+b,0);
   for(let tier=0;tier<6;tier++){pick-=w[tier];if(pick<0)return tier;}
   return dropFloor;

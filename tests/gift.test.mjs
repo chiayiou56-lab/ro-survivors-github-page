@@ -55,6 +55,41 @@ test("gifts are single use and honour the named character", () => {
   assert.equal(store.read(accountKey).kafra, 300);
 });
 
+test("job gifts raise only the chosen character, up to the cap of its class", () => {
+  const party = [
+    { id: "a1", name: "一轉", look: {}, job: "mage", jobLevel: 12, jobExp: 7, talents: { x: 1 } },
+    { id: "b2", name: "二轉", look: {}, job: "wizard", jobLevel: 3 },
+    { id: "c3", name: "進階", look: {}, job: "wizard", advancedJob: "high_wizard", jobLevel: 60 },
+    { id: "d4", name: "忍者", look: {}, job: "ninja", jobLevel: 50, stagesCleared: ["prt_castle"] }, { id: "broken" }];
+  const store = storage({ [charactersKey]: party });
+  const gift = decodeGift(encodeGift(createGift({ job: 90 })));
+  assert.equal(applyGift(store, gift, "a1").jobLevel, 50);
+  assert.deepEqual(store.read(charactersKey), [{ ...party[0], jobLevel: 50, jobExp: 0 }, ...party.slice(1)]);
+  for (const [id, level] of [["b2", 50], ["c3", 90], ["d4", 90]]) assert.equal(applyGift(store, createGift({ job: 90 }), id).jobLevel, level);
+
+  const lower = createGift({ job: 10 });
+  assert.throws(() => applyGift(store, lower, "a1"), /不會再提升/);
+  assert.ok(!store.read(redeemedKey).includes(lower.id));
+  applyGift(store, createGift({ job: 10, kafra: 5 }), "a1");
+  assert.deepEqual([store.read(charactersKey)[0].jobLevel, store.read(accountKey).kafra], [50, 5]);
+});
+
+test("job gifts use a code older versions refuse, and bad levels are rejected", () => {
+  const code = encodeGift(createGift({ job: 50 }));
+  assert.match(code, /^ROGIFT2-/);
+  assert.match(encodeGift(createGift(full)), /^ROGIFT1-/);
+  assert.throws(() => decodeGift(code.replace("ROGIFT2", "ROGIFT1")));
+  for (const job of [0, 1, 101, 5.5, "50", null]) assert.throws(() => createGift({ job }));
+});
+
+test("a failed job gift restores the character", () => {
+  const store = storage({ [charactersKey]: people });
+  const write = store.setItem;
+  store.setItem = (key, value) => { if (key === redeemedKey) throw new Error("quota"); write(key, value); };
+  assert.throws(() => applyGift(store, createGift({ job: 50 }), "a1"), /空間不足/);
+  assert.deepEqual([store.read(charactersKey), store.read(accountKey)], [people, null]);
+});
+
 test("a failed write leaves the save untouched and the gift redeemable", () => {
   const before = { inventory: [], cards: {}, kafra: 10, materials: {}, unlocks: [] };
   const store = storage({ [charactersKey]: people, [accountKey]: before });

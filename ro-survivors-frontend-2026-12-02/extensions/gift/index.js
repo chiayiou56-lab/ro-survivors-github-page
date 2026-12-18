@@ -7,7 +7,7 @@ function make(tag, props = {}, ...children) {
 }
 
 function createDialog() {
-  const code = make("textarea", { rows: 4, autocomplete: "off", spellcheck: false, placeholder: "貼上 ROGIFT1- 開頭的禮包碼" });
+  const code = make("textarea", { rows: 4, autocomplete: "off", spellcheck: false, placeholder: "貼上 ROGIFT 開頭的禮包碼" });
   const who = make("select");
   const note = make("p", { className: "gift-note" });
   note.setAttribute("role", "status");
@@ -39,9 +39,9 @@ function createDialog() {
       const manifest = await (await fetch(new URL("../../assets/manifest.json", import.meta.url))).json();
       if (!isKnownGift(gift, manifest)) throw new Error("禮包裡有這個版本沒有的物品，請先更新遊戲");
       if (await openGames() > 1) throw new Error("遊戲開了好幾個分頁，請只留這一個再領取");
-      const { name } = applyGift(localStorage, gift, who.value);
+      const { name, jobLevel } = applyGift(localStorage, gift, who.value);
       note.className = "gift-note good";
-      note.textContent = `已發給「${name}」，正在重新載入…`;
+      note.textContent = `已發給「${name}」${gift.job ? `，目前 Job ${jobLevel}` : ""}，正在重新載入…`;
       setTimeout(() => location.reload(), 900);
     } catch (error) {
       fail(error.message);
@@ -52,8 +52,8 @@ function createDialog() {
     box,
     open() {
       const characters = readCharacters(localStorage);
-      who.replaceChildren(...characters.map(({ id, name, level }) => {
-        const option = new Option(`${name}（Lv.${level ?? 1}）`, id);
+      who.replaceChildren(...characters.map(({ id, name, level, jobLevel }) => {
+        const option = new Option(`${name}（Lv.${level ?? 1}／Job ${jobLevel ?? 1}）`, id);
         option.dataset.name = name;
         return option;
       }));

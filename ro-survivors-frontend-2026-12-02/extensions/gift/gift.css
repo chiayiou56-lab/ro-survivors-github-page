@@ -1,0 +1,26 @@
+#ro-gift {
+  width: min(440px, calc(100vw - 28px));
+  box-sizing: border-box;
+  margin: auto;
+  padding: 18px;
+  border: 1px solid #506a95;
+  border-radius: 12px;
+  color: #243959;
+  background: #f8faff;
+  box-shadow: 0 12px 40px #12274760;
+  font: 15px/1.55 system-ui, sans-serif;
+  user-select: text;
+}
+#ro-gift::backdrop { background: #11213c99; }
+#ro-gift h2 { margin: 0 0 10px; font-size: 19px; }
+#ro-gift label { display: block; margin: 10px 0; font-weight: 600; }
+#ro-gift textarea, #ro-gift select {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 5px; padding: 8px;
+  border: 1px solid #90a5c4; border-radius: 6px; color: #1f345a; background: white; font-size: 16px;
+}
+#ro-gift textarea { font-family: monospace; resize: vertical; overflow-wrap: anywhere; user-select: text; }
+#ro-gift .gift-note { min-height: 1.5em; margin: 8px 0; font-weight: 600; }
+#ro-gift .bad { color: #a3271c; }
+#ro-gift .good { color: #1d6b3c; }
+#ro-gift .gift-actions { display: flex; gap: 8px; }
+#ro-gift .gift-actions button { flex: 1; min-height: 42px; margin: 0; }
